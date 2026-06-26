@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>비둘기 할머니의 특별주문케이크</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- React & ReactDOM (안정적인 cdnjs로 교체) -->
+    <script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+    <script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+    <!-- Babel (안정적인 cdnjs로 교체) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.10/babel.min.js"></script>
+    <!-- Google Fonts: 둥근모꼴 느낌의 귀여운 폰트 적용 (Jua) -->
+    <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Jua', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#fff1f2',
+                            100: '#ffe4e6',
+                            200: '#fecdd3',
+                            300: '#fda4af',
+                            400: '#fb7185',
+                            500: '#f43f5e',
+                            600: '#e11d48',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #fffbeb; /* 따뜻한 크림색 배경 */
+            background-image: radial-gradient(#fde68a 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+        /* 로딩 애니메이션용 */
+        .bounce-delay-1 { animation: bounce 1.4s infinite ease-in-out both; animation-delay: -0.32s; }
+        .bounce-delay-2 { animation: bounce 1.4s infinite ease-in-out both; animation-delay: -0.16s; }
+        .bounce-delay-3 { animation: bounce 1.4s infinite ease-in-out both; }
+        @keyframes bounce {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1); }
+        }
+        
+        /* 커스텀 스크롤바 */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #fef3c7; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb { background: #fcd34d; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #fbbf24; }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        // 선택지 데이터 정의
+        const ANIMALS = [
+            { id: 'mouse', label: '생쥐', icon: '🐭', prompt: 'a cute little mouse' },
+            { id: 'rabbit', label: '토끼', icon: '🐰', prompt: 'a fluffy rabbit' },
+            { id: 'snail', label: '달팽이', icon: '🐌', prompt: 'a tiny cute snail' },
+            { id: 'squirrel', label: '다람쥐', icon: '🐿️', prompt: 'a chubby squirrel' },
+            { id: 'cat', label: '고양이', icon: '🐱', prompt: 'a sweet kitty cat' },
+            { id: 'dog', label: '개', icon: '🐶', prompt: 'a playful puppy' },
+            { id: 'pigeon', label: '비둘기 할머니', icon: '🕊️', prompt: 'a wise grandmother pigeon' },
+            { id: 'bear', label: '곰', icon: '🐻', prompt: 'a big friendly brown bear' },
+            { id: 'deer', label: '사슴', icon: '🦌', prompt: 'a graceful forest deer' },
+            { id: 'fox', label: '여우', icon: '🦊', prompt: 'a cute red fox' },
+            { id: 'owl', label: '부엉이', icon: '🦉', prompt: 'a wise fluffy owl' },
+            { id: 'hedgehog', label: '고슴도치', icon: '🦔', prompt: 'a small cute hedgehog' },
+            { id: 'raccoon', label: '너구리', icon: '🦝', prompt: 'a curious little raccoon' },
+            { id: 'badger', label: '오소리', icon: '🦡', prompt: 'a friendly badger' },
+            { id: 'frog', label: '개구리', icon: '🐸', prompt: 'a happy green frog' }
+        ];
+
+        const CAKE_BASES = [
+            { id: 'vanilla', label: '일반 (바닐라)', icon: '🍰', color: 'bg-yellow-100', prompt: 'vanilla sponge' },
+            { id: 'choco', label: '초코', icon: '🍫', color: 'bg-amber-800 text-white', prompt: 'dark chocolate' },
+            { id: 'strawberry', label: '딸기', icon: '🍓', color: 'bg-rose-200', prompt: 'pink strawberry' },
+            { id: 'matcha', label: '녹차', icon: '🍵', color: 'bg-green-200', prompt: 'green matcha' },
+            { id: 'sweetpotato', label: '고구마', icon: '🍠', color: 'bg-purple-200', prompt: 'sweet potato' },
+            { id: 'rainbow', label: '무지개', icon: '🌈', color: 'bg-gradient-to-r from-red-200 via-green-200 to-blue-200', prompt: 'colorful rainbow' },
+        ];
+
+        const TOPPINGS = [
+            { id: 'strawberry', label: '딸기 듬뿍', icon: '🍓', prompt: 'lots of fresh strawberries' },
+            { id: 'blueberry', label: '블루베리', icon: '🫐', prompt: 'fresh blueberries' },
+            { id: 'cherry', label: '체리', icon: '🍒', prompt: 'sweet cherries' },
+            { id: 'peach', label: '복숭아', icon: '🍑', prompt: 'sliced peaches' },
+            { id: 'orange', label: '오렌지', icon: '🍊', prompt: 'fresh orange slices' },
+            { id: 'grape', label: '청포도', icon: '🍇', prompt: 'green grapes' },
+            { id: 'banana', label: '바나나', icon: '🍌', prompt: 'sliced bananas' },
+            { id: 'apple', label: '사과', icon: '🍎', prompt: 'fresh red apple slices' },
+            { id: 'pineapple', label: '파인애플', icon: '🍍', prompt: 'juicy pineapple chunks' },
+            { id: 'melon', label: '멜론', icon: '🍈', prompt: 'sweet green melon balls' },
+            { id: 'watermelon', label: '수박', icon: '🍉', prompt: 'watermelon cubes' },
+            { id: 'mango', label: '망고', icon: '🥭', prompt: 'sweet yellow mango cubes' },
+            { id: 'lemon', label: '레몬', icon: '🍋', prompt: 'lemon slices' },
+            { id: 'kiwi', label: '키위', icon: '🥝', prompt: 'fresh green kiwi slices' },
+            { id: 'sprinkles', label: '스프링클', icon: '🎊', prompt: 'colorful rainbow sprinkles' },
+            { id: 'macaron', label: '마카롱', icon: '🧁', prompt: 'pastel colored macarons' },
+            { id: 'cookie', label: '초코칩 쿠키', icon: '🍪', prompt: 'chocolate chip cookies' },
+            { id: 'marshmallow', label: '마시멜로', icon: '☁️', prompt: 'fluffy marshmallows' },
+            { id: 'star', label: '별사탕', icon: '⭐', prompt: 'star-shaped candies' },
+            { id: 'flower', label: '식용 꽃', icon: '🌸', prompt: 'beautiful edible flowers' },
+            { id: 'gummy', label: '젤리곰', icon: '🧸', prompt: 'cute gummy bears' },
+            { id: 'lollipop', label: '막대사탕', icon: '🍭', prompt: 'colorful lollipops' },
+            { id: 'candy', label: '캐러멜', icon: '🍬', prompt: 'sweet caramel candies' },
+            { id: 'chocolate_bar', label: '초콜릿 조각', icon: '🍫', prompt: 'chunks of chocolate bars' },
+            { id: 'pretzel', label: '프레첼', icon: '🥨', prompt: 'salty and sweet pretzels' },
+            { id: 'waffle', label: '미니 와플', icon: '🧇', prompt: 'mini crispy waffles' },
+            { id: 'mint', label: '민트 잎', icon: '🌿', prompt: 'fresh mint leaves' },
+            { id: 'pearl', label: '진주 캔디', icon: '⚪', prompt: 'edible pearl candies' },
+            { id: 'gold', label: '식용 금가루', icon: '✨', prompt: 'edible gold flakes' },
+            { id: 'almond', label: '아몬드', icon: '🥜', prompt: 'roasted almonds' },
+            { id: 'choco_syrup', label: '초코 시럽', icon: '🍯', prompt: 'dripping chocolate syrup' },
+            { id: 'whipped_cream', label: '생크림 듬뿍', icon: '🍦', prompt: 'extra fluffy whipped cream' },
+            { id: 'ribbon', label: '설탕 리본', icon: '🎀', prompt: 'a beautiful edible sugar bow' },
+            { id: 'candle', label: '생일 촛불', icon: '🕯️', prompt: 'glowing birthday candles' },
+        ];
+
+        function App() {
+            // 상태 관리
+            const [customRecipient, setCustomRecipient] = useState('');
+            const [selectedAnimal, setSelectedAnimal] = useState('');
+            const [selectedBase, setSelectedBase] = useState('');
+            const [selectedToppings, setSelectedToppings] = useState([]);
+            const [specialMessage, setSpecialMessage] = useState('');
+            
+            const [isGenerating, setIsGenerating] = useState(false);
+            const [generatedImage, setGeneratedImage] = useState(null);
+            const [errorMsg, setErrorMsg] = useState('');
+
+            // 토핑 선택 토글 함수
+            const toggleTopping = (toppingId) => {
+                setSelectedToppings(prev => 
+                    prev.includes(toppingId) 
+                        ? prev.filter(id => id !== toppingId)
+                        : [...prev, toppingId]
+                );
+            };
+
+            const generateCake = async () => {
+                if (!selectedAnimal && !customRecipient.trim()) {
+                    setErrorMsg('누구에게 줄 케이크인가요? 이름을 직접 적거나 동물 친구를 선택해주세요! 🐾');
+                    return;
+                }
+                if (!selectedBase) {
+                    setErrorMsg('어떤 맛 빵으로 만들까요? 빵을 선택해주세요! 🍞');
+                    return;
+                }
+
+                setErrorMsg('');
+                setIsGenerating(true);
+                setGeneratedImage(null);
+
+                // 수신자 이름 및 프롬프트 결정
+                let recipientLabel = customRecipient.trim();
+                let recipientPrompt = customRecipient.trim();
+                
+                if (selectedAnimal) {
+                    const animalObj = ANIMALS.find(a => a.id === selectedAnimal);
+                    recipientLabel = animalObj.label;
+                    recipientPrompt = animalObj.prompt;
+                }
+
+                // 선택된 항목들의 영어 프롬프트 추출
+                const baseObj = CAKE_BASES.find(b => b.id === selectedBase);
+                const toppingPrompts = selectedToppings.map(id => TOPPINGS.find(t => t.id === id).prompt).join(', ');
+
+                // 프롬프트 구성 (동화책 일러스트레이션 느낌 강조)
+                let prompt = `A beautiful, cute, and magical children's book illustration of a delicious ${baseObj.prompt} cake. `;
+                prompt += `The cake is specially baked for ${recipientPrompt}. `;
+                
+                if (toppingPrompts) {
+                    prompt += `The cake is beautifully and generously decorated with ${toppingPrompts}. `;
+                }
+                
+                prompt += `It has a decorative chocolate plaque on top. `;
+                prompt += `The style is warm pastel colors, watercolor and colored pencil style, very adorable, cozy, perfect for a classic fairy tale picture book.`;
+
+                try {
+                    const apiKey = ""; // 캔버스 환경에서 자동 주입됨
+                    // 안정적인 imagen-4.0 모델로 교체
+                    const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/imagen-4.0-generate-001:predict?key=${apiKey}`;
+                    
+                    const payload = { 
+                        instances: { prompt: prompt }, 
+                        parameters: { sampleCount: 1 } 
+                    };
+
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (!response.ok) {
+                        throw new Error(`API 요청 실패: ${response.status}`);
+                    }
+
+                    const result = await response.json();
+                    
+                    if (result.predictions && result.predictions.length > 0 && result.predictions[0].bytesBase64Encoded) {
+                        const imageUrl = `data:image/png;base64,${result.predictions[0].bytesBase64Encoded}`;
+                        setGeneratedImage({
+                            url: imageUrl,
+                            recipient: recipientLabel,
+                            message: specialMessage
+                        });
+                    } else {
+                        throw new Error("이미지 데이터를 받지 못했어요.");
+                    }
+                } catch (error) {
+                    console.error("Generation Error:", error);
+                    setErrorMsg('앗! 오븐이 조금 뜨거웠나봐요. 다시 한번 구워볼까요? 🥺');
+                } finally {
+                    setIsGenerating(false);
+                }
+            };
+
+            // 처음으로 돌아가기
+            const resetForm = () => {
+                setGeneratedImage(null);
+                setCustomRecipient('');
+                setSelectedAnimal('');
+                setSelectedBase('');
+                setSelectedToppings([]);
+                setSpecialMessage('');
+                window.scrollTo(0, 0);
+            };
+
+            return (
+                <div className="max-w-3xl mx-auto p-4 md:p-8 font-sans">
+                    {/* 헤더 섹션 */}
+                    <div className="text-center mb-10">
+                        <h1 className="text-4xl md:text-5xl font-bold text-amber-700 mb-4 drop-shadow-sm">
+                            🕊️ 비둘기 할머니의<br/><span className="text-brand-500">특별주문케이크</span> 🎂
+                        </h1>
+                        <p className="text-lg md:text-xl text-amber-900 bg-white/60 inline-block px-6 py-2 rounded-full shadow-sm">
+                            원하는 재료를 고르면 세상에 하나뿐인 케이크를 그려드려요!
+                        </p>
+                    </div>
+
+                    {!generatedImage ? (
+                        <div className="bg-white rounded-3xl shadow-xl p-6 md:p-10 border-4 border-amber-100">
+                            
+                            {/* 1. 수신자 입력/선택 */}
+                            <div className="mb-8">
+                                <label className="block text-2xl text-amber-800 mb-3 font-bold">
+                                    1. 누구를 위한 케이크인가요? 🐾
+                                </label>
+                                <div className="mb-4">
+                                    <input 
+                                        type="text" 
+                                        value={customRecipient}
+                                        onChange={(e) => {
+                                            setCustomRecipient(e.target.value);
+                                            setSelectedAnimal(''); // 직접 입력 시 동물 선택 해제
+                                        }}
+                                        placeholder="직접 이름 적기 (예: 지민, 우리 반 친구들)" 
+                                        className="w-full text-xl p-4 rounded-2xl border-2 border-amber-200 focus:border-brand-400 focus:ring-4 focus:ring-brand-100 outline-none transition-all"
+                                        maxLength="20"
+                                    />
+                                </div>
+                                <div className="text-center text-amber-600 font-bold mb-4">- 또는 동물 친구 선택하기 -</div>
+                                {}
+                                <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-3">
+                                    {ANIMALS.map(animal => (
+                                        <button
+                                            key={animal.id}
+                                            onClick={() => {
+                                                setSelectedAnimal(animal.id);
+                                                setCustomRecipient(''); // 동물 선택 시 직접 입력 해제
+                                            }}
+                                            className={`p-3 md:p-4 rounded-2xl text-center transition-all transform hover:scale-105 ${
+                                                selectedAnimal === animal.id 
+                                                ? 'bg-brand-100 border-4 border-brand-400 shadow-md scale-105' 
+                                                : 'bg-amber-50 border-2 border-amber-100 hover:bg-amber-100'
+                                            }`}
+                                        >
+                                            <div className="text-3xl md:text-4xl mb-2">{animal.icon}</div>
+                                            <div className="text-base md:text-lg text-amber-900 font-bold">{animal.label}</div>
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+
+                            {/* 2. 빵 맛 선택 */}
+                            <div className="mb-8">
+                                <label className="block text-2xl text-amber-800 mb-3 font-bold">
+                                    2. 어떤 맛 빵으로 만들까요? 🍞 (1개 선택)
+                                </label>
+                                <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+                                    {CAKE_BASES.map(base => (
+                                        <button
+                                            key={base.id}
+                                            onClick={() => setSelectedBase(base.id)}
+                                            className={`p-4 rounded-2xl text-center text-xl transition-all transform hover:scale-105 ${base.color} ${
+                                                selectedBase === base.id 
+                                                ? 'ring-4 ring-brand-400 ring-offset-2 shadow-lg scale-105' 
+                                                : 'opacity-80 hover:opacity-100 shadow-sm'
+                                            }`}
+                                        >
+                                            <div className="text-3xl mb-1">{base.icon}</div>
+                                            <div className="font-bold">{base.label}</div>
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+
+                            {/* 3. 토핑 선택 (다중) */}
+                            <div className="mb-8">
+                                <label className="block text-2xl text-amber-800 mb-3 font-bold">
+                                    3. 어떻게 꾸밀까요? 🍓 (여러 개 선택 가능)
+                                </label>
+                                {}
+                                <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-3">
+                                    {TOPPINGS.map(topping => (
+                                        <button
+                                            key={topping.id}
+                                            onClick={() => toggleTopping(topping.id)}
+                                            className={`p-2 md:p-3 rounded-2xl text-center transition-all transform ${
+                                                selectedToppings.includes(topping.id)
+                                                ? 'bg-brand-500 text-white shadow-md scale-105 border-none' 
+                                                : 'bg-white border-2 border-amber-200 text-amber-900 hover:bg-amber-50'
+                                            }`}
+                                        >
+                                            <div className="text-2xl md:text-3xl mb-1">{topping.icon}</div>
+                                            <div className="text-xs md:text-sm font-bold break-keep">{topping.label}</div>
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+
+                            {/* 4. 특별 주문 사항 */}
+                            <div className="mb-8">
+                                <label className="block text-2xl text-amber-800 mb-3 font-bold">
+                                    4. 특별 주문 사항이 있나요? ✍️
+                                </label>
+                                <p className="text-amber-600 mb-2">초콜릿 펜으로 쓰고 싶은 말이나 소원을 적어주세요!</p>
+                                <textarea 
+                                    value={specialMessage}
+                                    onChange={(e) => setSpecialMessage(e.target.value)}
+                                    placeholder="예: 생일 축하해! / 항상 건강해!" 
+                                    className="w-full text-xl p-4 rounded-2xl border-2 border-amber-200 focus:border-brand-400 focus:ring-4 focus:ring-brand-100 outline-none transition-all resize-none"
+                                    rows="3"
+                                />
+                            </div>
+
+                            {/* 에러 메시지 */}
+                            {errorMsg && (
+                                <div className="bg-red-100 text-red-600 p-4 rounded-xl mb-6 text-center font-bold text-lg animate-pulse">
+                                    {errorMsg}
+                                </div>
+                            )}
+
+                            {/* 버튼 */}
+                            <button 
+                                onClick={generateCake}
+                                disabled={isGenerating}
+                                className={`w-full text-2xl font-bold py-5 rounded-3xl shadow-xl transition-all ${
+                                    isGenerating 
+                                    ? 'bg-amber-300 text-amber-700 cursor-not-allowed' 
+                                    : 'bg-brand-500 text-white hover:bg-brand-600 hover:-translate-y-1 hover:shadow-2xl active:translate-y-0'
+                                }`}
+                            >
+                                {isGenerating ? (
+                                    <div className="flex items-center justify-center space-x-2">
+                                        <span>오븐에서 케이크를 굽는 중...</span>
+                                        <div className="flex space-x-1">
+                                            <div className="w-3 h-3 bg-amber-700 rounded-full bounce-delay-1"></div>
+                                            <div className="w-3 h-3 bg-amber-700 rounded-full bounce-delay-2"></div>
+                                            <div className="w-3 h-3 bg-amber-700 rounded-full bounce-delay-3"></div>
+                                        </div>
+                                    </div>
+                                ) : (
+                                    '✨ 비둘기 할머니, 케이크 만들어주세요! ✨'
+                                )}
+                            </button>
+                        </div>
+                    ) : (
+                        <div className="bg-white rounded-3xl shadow-2xl p-6 md:p-10 border-4 border-brand-200 text-center animate-[fadeIn_0.5s_ease-out]">
+                            <h2 className="text-3xl md:text-4xl font-bold text-brand-600 mb-6">
+                                짜잔! {generatedImage.recipient}를 위한 특별주문케이크 완성! 🎉
+                            </h2>
+                            
+                            <div className="relative inline-block border-8 border-amber-100 rounded-3xl overflow-hidden shadow-lg mb-8">
+                                <img 
+                                    src={generatedImage.url} 
+                                    alt="생성된 케이크 이미지" 
+                                    className="max-w-full h-auto w-[500px] object-cover"
+                                />
+                            </div>
+
+                            <div className="bg-amber-50 rounded-2xl p-6 max-w-xl mx-auto mb-8 border-2 border-amber-200 shadow-sm text-center">
+                                <p className="text-2xl text-amber-900 mb-2 font-bold">
+                                    <span className="text-brand-500 text-3xl">"{generatedImage.recipient}"</span>(을)를 위한 특별한 케이크랍니다!
+                                </p>
+                                {generatedImage.message && (
+                                    <div className="mt-6 p-5 bg-white rounded-xl border border-amber-100">
+                                        <p className="text-sm text-amber-600 mb-1">초콜릿 판에 적힌 메시지:</p>
+                                        <p className="text-2xl text-amber-800 font-bold">"{generatedImage.message}"</p>
+                                    </div>
+                                )}
+                            </div>
+
+                            <button 
+                                onClick={resetForm}
+                                className="bg-amber-400 text-amber-900 text-xl font-bold py-4 px-8 rounded-full shadow-md hover:bg-amber-500 hover:shadow-lg transition-all"
+                            >
+                                🍰 다른 케이크도 주문할래요!
+                            </button>
+                        </div>
+                    )}
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
